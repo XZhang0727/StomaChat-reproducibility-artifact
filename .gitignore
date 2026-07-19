@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.secret
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE / system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test / type-check caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+run_log.txt
+
+# Generated outputs
+outputs/
+outputs_example/
+
+# Large generated index and embedding files
+*.faiss
+*.index
+faiss_index.bin
+embeddings.npy
+*.npy
+node_metadata.csv
+embedding_texts.jsonl
+
+# Model checkpoints or large binary artifacts
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+
+# Raw or private data
+data/
+private_data/
+raw_data/
+questions/
+internal_outputs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Excel lock files
+~$*.xlsx
+# Private human-evaluation source files
+
+# macOS archive metadata
+__MACOSX/
