@@ -1,0 +1,274 @@
+{
+  "description": "Example configuration for validation-stage ablation and parameter sensitivity analyses.",
+  "input": {
+    "mcq_path": "data_examples/sample_mcq_questions.jsonl",
+    "knowledge_base_dir": "data_examples/knowledge_base",
+    "nodes_path": "outputs_example/nodes/knowledge_nodes.csv",
+    "index_path": "outputs_example/indexes/bge_m3_faiss/faiss_index.bin",
+    "metadata_path": "outputs_example/indexes/bge_m3_faiss/node_metadata.csv",
+    "all_nodes_path": "outputs_example/nodes/knowledge_nodes.csv",
+    "flat_rag_base_dir": "outputs_example/flat_rag"
+  },
+  "output": {
+    "eval_dir": "outputs_example/eval",
+    "summary_dir": "outputs_example/summary_results",
+    "sensitivity_dir": "outputs_example/sensitivity_analysis"
+  },
+  "fixed_generation_settings": {
+    "model_provider": "configured_by_environment",
+    "model_name_env": "LLM_MODEL",
+    "api_key_env": "LLM_API_KEY",
+    "base_url_env": "LLM_BASE_URL",
+    "response_format": "json_object",
+    "max_retries": 5,
+    "timeout_seconds": 90
+  },
+  "embedding_settings": {
+    "embedding_model": "BAAI/bge-m3",
+    "index_type": "FAISS IndexFlatIP over L2-normalized embeddings",
+    "similarity_metric": "cosine_similarity",
+    "max_length": 8192,
+    "vector_normalization": "L2"
+  },
+  "flat_rag_index_settings": {
+    "chunk_sizes": [
+      200,
+      300,
+      500
+    ],
+    "chunk_overlap": 50,
+    "chunking_unit": "characters",
+    "markdown_hierarchy_preserved": false,
+    "title_path_preserved": false,
+    "parent_child_relations_preserved": false,
+    "section_expansion_enabled": false,
+    "output_dirs": {
+      "chunk_200": "outputs_example/flat_rag/chunk_200",
+      "chunk_300": "outputs_example/flat_rag/chunk_300",
+      "chunk_500": "outputs_example/flat_rag/chunk_500"
+    }
+  },
+  "architecture_ablation": [
+    {
+      "name": "no_rag",
+      "label": "No-RAG baseline",
+      "mode": "no_rag",
+      "retrieval_augmented": false,
+      "temperature": 0.0,
+      "description": "General LLM baseline without retrieval."
+    },
+    {
+      "name": "flat_rag_chunk_200",
+      "label": "Flat RAG, chunk size = 200",
+      "mode": "rag",
+      "retrieval_mode": "flat",
+      "flat_index_dir": "outputs_example/flat_rag/chunk_200",
+      "chunk_size": 200,
+      "chunk_overlap": 50,
+      "top_k": 3,
+      "candidate_top_k": 10,
+      "threshold": null,
+      "temperature": 0.0,
+      "section_expansion": false,
+      "reranker_enabled": false,
+      "description": "Conventional fixed-size chunk-based RAG baseline using 200-character chunks."
+    },
+    {
+      "name": "flat_rag_chunk_300",
+      "label": "Flat RAG, chunk size = 300",
+      "mode": "rag",
+      "retrieval_mode": "flat",
+      "flat_index_dir": "outputs_example/flat_rag/chunk_300",
+      "chunk_size": 300,
+      "chunk_overlap": 50,
+      "top_k": 3,
+      "candidate_top_k": 10,
+      "threshold": null,
+      "temperature": 0.0,
+      "section_expansion": false,
+      "reranker_enabled": false,
+      "description": "Conventional fixed-size chunk-based RAG baseline using 300-character chunks."
+    },
+    {
+      "name": "flat_rag_chunk_500",
+      "label": "Flat RAG, chunk size = 500",
+      "mode": "rag",
+      "retrieval_mode": "flat",
+      "flat_index_dir": "outputs_example/flat_rag/chunk_500",
+      "chunk_size": 500,
+      "chunk_overlap": 50,
+      "top_k": 3,
+      "candidate_top_k": 10,
+      "threshold": null,
+      "temperature": 0.0,
+      "section_expansion": false,
+      "reranker_enabled": false,
+      "description": "Conventional fixed-size chunk-based RAG baseline using 500-character chunks."
+    },
+    {
+      "name": "structure_preserving_rag",
+      "label": "Structure-preserving RAG",
+      "mode": "rag",
+      "retrieval_mode": "plain",
+      "top_k": 3,
+      "candidate_top_k": 10,
+      "threshold": null,
+      "temperature": 0.0,
+      "structure_preserving_nodes": true,
+      "section_expansion": false,
+      "reranker_enabled": false,
+      "description": "Retrieval over structure-preserving knowledge nodes without section expansion."
+    },
+    {
+      "name": "structure_preserving_rag_section_expansion",
+      "label": "Structure-preserving RAG + section expansion",
+      "mode": "rag",
+      "retrieval_mode": "section",
+      "top_k": 3,
+      "candidate_top_k": 10,
+      "threshold": null,
+      "temperature": 0.0,
+      "structure_preserving_nodes": true,
+      "section_expansion": true,
+      "reranker_enabled": false,
+      "description": "Retrieval over structure-preserving knowledge nodes with expanded section-level context. This was the selected architecture after ablation."
+    },
+    {
+      "name": "structure_preserving_rag_section_expansion_rerank",
+      "label": "Structure-preserving RAG + section expansion + rerank",
+      "mode": "rag",
+      "retrieval_mode": "rerank_section",
+      "top_k": 3,
+      "candidate_top_k": 20,
+      "threshold": null,
+      "temperature": 0.0,
+      "structure_preserving_nodes": true,
+      "section_expansion": true,
+      "reranker_enabled": true,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "description": "Structure-preserving RAG with section expansion followed by reranking."
+    }
+  ],
+  "selected_architecture_after_ablation": {
+    "name": "structure_preserving_rag_section_expansion",
+    "label": "Structure-preserving RAG + section expansion",
+    "rationale": "Selected after validation-stage architecture ablation."
+  },
+  "topk_sensitivity": {
+    "description": "After selecting the architecture, top_k sensitivity analysis was performed using structure-preserving RAG with section expansion.",
+    "retrieval_mode": "section",
+    "top_k_values": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "candidate_top_k": 10,
+    "threshold": null,
+    "temperature": 0.0,
+    "selected_top_k": 10
+  },
+  "threshold_sensitivity": {
+    "description": "After selecting top_k = 10, similarity threshold sensitivity analysis was performed.",
+    "retrieval_mode": "section",
+    "top_k": 10,
+    "candidate_top_k": 10,
+    "threshold_values": [
+      null,
+      0.5,
+      0.6,
+      0.7
+    ],
+    "temperature": 0.0,
+    "selected_threshold": null
+  },
+  "temperature_stability": {
+    "description": "After selecting top_k = 10 and threshold = None, temperature stability analysis was performed with three repeated runs per temperature.",
+    "retrieval_mode": "section",
+    "top_k": 10,
+    "candidate_top_k": 10,
+    "threshold": null,
+    "temperature_values": [
+      0.0,
+      0.3,
+      0.9
+    ],
+    "n_repetitions_per_temperature": 3,
+    "selected_temperature": 0.0
+  },
+  "section_expansion_settings": {
+    "section_max_chars": 1600,
+    "section_max_siblings": 12,
+    "deduplicate_by_parent": true,
+    "include_parent_heading": true
+  },
+  "failed_retrieval_policy": {
+    "policy": "top1_fallback",
+    "description": "If no retrieved node passes the threshold, the highest-scoring retrieved node is retained as fallback evidence."
+  },
+  "final_selected_configuration": {
+    "architecture": "Structure-preserving RAG with section expansion",
+    "retrieval_mode": "section",
+    "structure_preserving_nodes": true,
+    "section_expansion": true,
+    "top_k": 10,
+    "candidate_top_k": 10,
+    "threshold": null,
+    "temperature": 0.0,
+    "reranker_enabled": false
+  },
+  "final_model_comparison": {
+    "description": "After validation-stage ablation and sensitivity analyses, the final StomaChat system was compared with four no-RAG LLM baselines.",
+    "models": [
+      {
+        "name": "StomaChat final system",
+        "retrieval_augmented": true,
+        "pipeline": "Structure-preserving RAG with section expansion"
+      },
+      {
+        "name": "DeepSeek-V4-Pro without RAG",
+        "retrieval_augmented": false,
+        "pipeline": "No retrieval"
+      },
+      {
+        "name": "Gemini-2.5-Flash without RAG",
+        "retrieval_augmented": false,
+        "pipeline": "No retrieval"
+      },
+      {
+        "name": "ChatGPT-4o without RAG",
+        "retrieval_augmented": false,
+        "pipeline": "No retrieval"
+      },
+      {
+        "name": "Qwen-Max without RAG",
+        "retrieval_augmented": false,
+        "pipeline": "No retrieval"
+      }
+    ],
+    "statistical_analysis": [
+      "Wilson 95% confidence intervals for accuracy",
+      "Cochran's Q test",
+      "Pairwise exact McNemar tests",
+      "Bonferroni correction"
+    ]
+  },
+  "retrieval_availability_analysis": {
+    "description": "Retrieval availability was assessed for the final StomaChat configuration.",
+    "metrics": [
+      "retrieval_failed_rate",
+      "evidence_availability_rate",
+      "top1_similarity_score",
+      "top1_similarity_score_above_post_hoc_threshold_0.5",
+      "number_of_chunks_above_post_hoc_threshold_0.5",
+      "number_of_evidence_passages_used"
+    ],
+    "note": "The similarity threshold of 0.5 was used only as a post hoc retrieval quality metric and was not used as the final runtime filtering threshold."
+  },
+  "notes": [
+    "This file provides example ablation and sensitivity settings for reproducibility using synthetic or user-provided data.",
+    "The original copyrighted knowledge sources and full internal evaluation datasets are not redistributed.",
+    "Aggregate results should be generated by running the evaluation scripts and summary scripts.",
+    "This public configuration documents the evaluation workflow and selected parameters; it does not redistribute raw internal model outputs."
+  ]
+}

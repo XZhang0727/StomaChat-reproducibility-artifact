@@ -1,0 +1,128 @@
+{
+  "description": "Example model API configuration. ",
+  "important_note": "The final StomaChat system does not use a separately deployed StomaChat API. In this study, StomaChat uses DeepSeek-V4-Pro as the base generation model with retrieval-augmented evidence provided by the RAG pipeline.",
+  "general_environment_variables": {
+    "api_key": "LLM_API_KEY",
+    "base_url": "LLM_BASE_URL",
+    "model_name": "LLM_MODEL"
+  },
+  "default_request_settings": {
+    "temperature": 0.0,
+    "response_format": "json_object",
+    "max_retries": 5,
+    "timeout_seconds": 90
+  },
+  "model_specific_environment_variables": {
+    "deepseek_v4_pro": {
+      "api_key": "DEEPSEEK_API_KEY",
+      "base_url": "DEEPSEEK_BASE_URL",
+      "model_name": "DEEPSEEK_MODEL",
+      "eval_model_name": "DEEPSEEK_EVAL_MODEL",
+      "thinking": "DEEPSEEK_THINKING",
+      "description": "Used both as the base generation model for the final StomaChat RAG system and as the DeepSeek-V4-Pro without-RAG baseline."
+    },
+    "qwen_max": {
+      "api_key": "QWEN_API_KEY",
+      "base_url": "QWEN_BASE_URL",
+      "model_name": "QWEN_MODEL",
+      "description": "Used for the Qwen-Max without-RAG baseline."
+    },
+    "chatgpt_4o": {
+      "api_key": "OPENAI_API_KEY",
+      "base_url": "OPENAI_BASE_URL",
+      "model_name": "OPENAI_MODEL",
+      "description": "Used for the ChatGPT-4o without-RAG baseline."
+    },
+    "gemini_2_5_flash": {
+      "api_key": "GEMINI_API_KEY",
+      "base_url": "GEMINI_BASE_URL",
+      "model_name": "GEMINI_MODEL",
+      "description": "Used for the Gemini-2.5-Flash without-RAG baseline through an OpenAI-compatible endpoint."
+    }
+  },
+  "example_env_file": {
+    "DEEPSEEK_API_KEY": "your_deepseek_api_key_here",
+    "DEEPSEEK_BASE_URL": "https://api.deepseek.com",
+    "DEEPSEEK_MODEL": "deepseek-v4-pro",
+    "DEEPSEEK_EVAL_MODEL": "deepseek-v4-pro",
+    "DEEPSEEK_THINKING": "disabled",
+    "QWEN_API_KEY": "your_qwen_api_key_here",
+    "QWEN_BASE_URL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "QWEN_MODEL": "qwen-max",
+    "OPENAI_API_KEY": "your_openai_api_key_here",
+    "OPENAI_BASE_URL": "https://api.openai.com/v1",
+    "OPENAI_MODEL": "gpt-4o",
+    "GEMINI_API_KEY": "your_gemini_api_key_here",
+    "GEMINI_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "GEMINI_MODEL": "gemini-2.5-flash"
+  },
+  "final_model_comparison": {
+    "description": "The final comparison includes one retrieval-augmented system and four no-RAG LLM baselines.",
+    "systems": [
+      {
+        "name": "StomaChat final system",
+        "base_generation_model": "DeepSeek-V4-Pro",
+        "retrieval_augmented": true,
+        "environment_variable_group": "DEEPSEEK_*",
+        "pipeline": "Structure-preserving RAG with section expansion"
+      },
+      {
+        "name": "DeepSeek-V4-Pro without RAG",
+        "base_generation_model": "DeepSeek-V4-Pro",
+        "retrieval_augmented": false,
+        "environment_variable_group": "DEEPSEEK_*",
+        "pipeline": "No retrieval"
+      },
+      {
+        "name": "Gemini-2.5-Flash without RAG",
+        "base_generation_model": "Gemini-2.5-Flash",
+        "retrieval_augmented": false,
+        "environment_variable_group": "GEMINI_*",
+        "pipeline": "No retrieval"
+      },
+      {
+        "name": "ChatGPT-4o without RAG",
+        "base_generation_model": "ChatGPT-4o",
+        "retrieval_augmented": false,
+        "environment_variable_group": "OPENAI_*",
+        "pipeline": "No retrieval"
+      },
+      {
+        "name": "Qwen-Max without RAG",
+        "base_generation_model": "Qwen-Max",
+        "retrieval_augmented": false,
+        "environment_variable_group": "QWEN_*",
+        "pipeline": "No retrieval"
+      }
+    ]
+  },
+  "supported_usage": {
+    "single_model_no_rag_evaluation": true,
+    "single_model_rag_evaluation": true,
+    "architecture_ablation": true,
+    "topk_sensitivity_analysis": true,
+    "threshold_sensitivity_analysis": true,
+    "temperature_stability_analysis": true,
+    "final_five_model_comparison": true,
+    "paired_mcq_statistical_analysis": true
+  },
+  "local_env_file": {
+    "filename": ".env",
+    "example_filename": ".env.example",
+    "note": "The .env file is ignored by git and should be used for local credentials."
+  },
+  "credential_handling": {
+    "public_repository_policy": "No real API keys, access tokens, or private endpoint credentials should be committed to the repository.",
+    "recommended_local_usage": "Store real credentials only in a local .env file or environment variables.",
+    "recommended_ci_usage": "Use secure repository or deployment secrets if running the workflow in continuous integration."
+  },
+  "notes": [
+    "The final StomaChat system uses the DeepSeek configuration as its base generation model with retrieved evidence supplied by the local RAG pipeline.",
+    "Generic LLM_* variables are retained for simple single-model examples.",
+    "This file is an example configuration and should not contain real credentials."
+  ],
+  "safety_notes": [
+    "Do not commit real API keys, access tokens, private endpoints, or raw model outputs.",
+    "Store credentials only in a local .env file or protected environment variables."
+  ]
+}
